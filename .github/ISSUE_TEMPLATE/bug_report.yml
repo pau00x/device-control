@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work or looks wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: If it is about one device that is not read, or is read wrongly, use the **Device** template instead.
+  - type: input
+    id: version
+    attributes:
+      label: Device Control version
+      description: At the bottom of the settings.
+      placeholder: "1.20.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win+R and type `winver`.
+      placeholder: "Windows 11 25H2, 26200.1234"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Taskbar icons
+        - Panel
+        - Alerts
+        - History or remaining time
+        - Sound output or automatic switching
+        - Printers
+        - Updates or installation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag and drop images here. If it is a visual problem, say your display scale and number of displays too.

@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: pau00x.DeviceControl
+PackageVersion: "{{VERSION}}"
+PackageLocale: en-US
+Publisher: pau00x
+PublisherUrl: https://github.com/pau00x
+PublisherSupportUrl: https://github.com/pau00x/device-control/issues
+PackageName: Device Control
+PackageUrl: https://github.com/pau00x/device-control
+License: GPL-3.0-only
+LicenseUrl: https://github.com/pau00x/device-control/blob/main/LICENSE
+ShortDescription: The battery of your wireless devices, on the Windows 11 taskbar.
+Description: Shows the connected mice, keyboards, headsets and controllers, over 2.4 GHz or Bluetooth, with their battery, and lets you switch the sound output. A small native app that looks like the Windows quick settings.
+Tags:
+- battery
+- bluetooth
+- headset
+- keyboard
+- mouse
+- taskbar
+- wireless
+ReleaseNotesUrl: https://github.com/pau00x/device-control/releases/tag/v{{VERSION}}
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

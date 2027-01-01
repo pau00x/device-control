@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Compatible devices
+    url: https://github.com/pau00x/device-control/blob/main/docs/DEVICES.md
+    about: Check whether your model is on the list before asking for it.

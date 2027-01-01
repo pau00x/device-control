@@ -1,0 +1,54 @@
+name: Device
+description: A device that is not read, is read wrongly, or works and is not confirmed yet
+title: "[Device] "
+labels: ["device"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Brand and model
+      placeholder: "Logitech G Pro X Superlight 2"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: What happens?
+      options:
+        - It works, and is not confirmed on the list
+        - It does not appear
+        - It appears without its battery
+        - The level or the charging state is wrong
+        - The noise control does not work
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How is it connected?
+      multiple: true
+      options:
+        - Its own USB receiver
+        - Cable
+        - Bluetooth
+    validations:
+      required: true
+  - type: textarea
+    id: information
+    attributes:
+      label: Copy information
+      description: On the page of the device, or what `DeviceControl.exe --dump` prints if it does not appear. Look it over before sending; issues are public.
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: What the brand's own app shows, whether "Unknown devices" in Settings › Advanced changes anything…
+  - type: input
+    id: version
+    attributes:
+      label: Device Control version
+      description: At the bottom of the settings.
+      placeholder: "1.20.0"
+    validations:
+      required: true

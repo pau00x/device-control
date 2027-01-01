@@ -1,0 +1,9 @@
+// 100 is unused: Windows remembers each string by its number, and it stored that one in English.
+// 101 is the app name in the language of Windows, and 102 which one it is: the rest of the texts follow it (language.h).
+// English covers the missing ones: it is the last one Windows looks for ("neutral", on the other hand, comes first and
+// would hide all the others).
+LANGUAGE 0x09, 0x01
+STRINGTABLE BEGIN 101 "Device Control" 102 "en" END
+LANGUAGE 0x0A, 0x00
+STRINGTABLE BEGIN 101 "Control de dispositivos" 102 "es" END
+LANGUAGE 0x00, 0x00

@@ -1,0 +1,6 @@
+#include <winuser.h>
+#include "@CMAKE_SOURCE_DIR@/res/name.rc"
+1 ICON "@CMAKE_SOURCE_DIR@/res/app.ico"
+1 RT_MANIFEST "@CMAKE_SOURCE_DIR@/res/app.manifest"
+10 RCDATA "@OUT_DIR@/DeviceControl.exe"
+11 RCDATA "@CMAKE_SOURCE_DIR@/LICENSE"

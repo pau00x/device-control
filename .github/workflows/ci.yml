@@ -1,0 +1,45 @@
+# Builds every change, so that a mistake shows up here and not when publishing. It publishes nothing.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: C:\msys64\usr\bin\bash.exe -leo pipefail {0}
+    env:
+      MSYSTEM: MINGW64
+      CHERE_INVOKING: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up the compiler
+        run: pacman -Sy --noconfirm --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja
+      - name: Build
+        run: |
+          cmake -G Ninja -S . -B build -DBUILD_TESTS=ON
+          # The errors go in the summary, which can be read without signing in.
+          ninja -C build 2>&1 | tee build/log.txt || { grep -E 'error:|undefined reference' build/log.txt | head -9 | sed 's/^/::error::/'; exit 1; }
+          ! grep -n 'warning:' build/log.txt
+      - name: Unit tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Check the result
+        run: |
+          # It must run on a Windows without the compiler, and at least read the devices and close.
+          ! objdump -p dist/DeviceControl.exe dist/DeviceControl-Setup.exe | grep -iE 'DLL Name: (libgcc|libstdc|libwinpthread)'
+          timeout 60 dist/DeviceControl.exe --dump
+          version=$(sed -n 's/^#define APP_VERSION L"\(.*\)"/\1/p' src/app.h | tr -d '\r')
+          test "$(grep -c "\"FileVersion\", \"$version\"" res/app.rc)" = 2
+          tr -d '\r' < CHANGELOG.md | grep -qE "^## \[${version//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$"

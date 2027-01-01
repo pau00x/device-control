@@ -1,0 +1,53 @@
+# Pushing a vX.Y.Z tag builds that version and publishes it, which is what the installed apps look for to update themselves.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: C:\msys64\usr\bin\bash.exe -leo pipefail {0}
+    env:
+      MSYSTEM: MINGW64
+      CHERE_INVOKING: 1
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches the version in the code
+        run: |
+          version=$(sed -n 's/^#define APP_VERSION L"\(.*\)"/\1/p' src/app.h | tr -d '\r')
+          test "$TAG" = "v$version"
+          test "$(grep -c "\"FileVersion\", \"$version\"" res/app.rc)" = 2
+      - name: Write the release notes
+        run: |
+          mkdir -p dist
+          tr -d '\r' < CHANGELOG.md | awk -v version="${TAG#v}" '/^## /{on = $2 == "[" version "]"; next} on' > dist/notes.md
+          grep -q '^- ' dist/notes.md
+          tr -d '\r' < .github/downloads.md >> dist/notes.md
+      - name: Set up the compiler
+        run: pacman -Sy --noconfirm --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja
+      - name: Build
+        run: |
+          cmake -G Ninja -S . -B build -DBUILD_TESTS=ON
+          ninja -C build
+          ctest --test-dir build --output-on-failure
+          cp dist/DeviceControl.exe dist/DeviceControl-Portable.exe
+          # What the installed apps read: "1.2.3 <sha256 of the installer>".
+          echo "${TAG#v} $(sha256sum dist/DeviceControl-Setup.exe | cut -d' ' -f1)" > dist/version.txt
+          grep -qxE '[0-9.]+ [0-9a-f]{64}' dist/version.txt
+      - name: Fill in the winget manifests
+        run: sh .github/winget/make.sh $(cat dist/version.txt) dist/winget
+      - uses: actions/upload-artifact@v7
+        with:
+          name: winget-manifests
+          path: dist/winget
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:TAG dist/DeviceControl-Setup.exe dist/DeviceControl-Portable.exe dist/version.txt --verify-tag --title $env:TAG --notes-file dist/notes.md
